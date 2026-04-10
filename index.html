@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MH PARKING</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f4f4f4;
+}
+
+h1 {
+    background: black;
+    color: white;
+    padding: 15px;
+}
+
+.container {
+    margin: 20px;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+#map {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.slot {
+    width: 80px;
+    height: 80px;
+    margin: 10px;
+    line-height: 80px;
+    border: 3px solid black;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.empty { background: gray; }
+.car { background: red; color: white; }
+.motor { background: lightblue; }
+
+table {
+    margin: auto;
+    border-collapse: collapse;
+    width: 80%;
+}
+
+td, th {
+    border: 1px solid black;
+    padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>MH PARKING</h1>
+
+<div class="container">
+
+<button onclick="showPage('user')">Daftar Parking</button>
+<button onclick="showPage('adminLogin')">Admin</button>
+
+<div id="userPage" style="display:none;">
+    <h2>Daftar</h2>
+    <input id="name" placeholder="Nama"><br>
+    <input id="phone" placeholder="Phone"><br>
+    <input id="plate" placeholder="Plate"><br>
+    <button onclick="addUser()">Submit</button>
+</div>
+
+<div id="adminLogin" style="display:none;">
+    <h2>Admin Login</h2>
+    <input id="adminUser" placeholder="Username"><br>
+    <input id="adminPass" type="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+</div>
+
+<div id="adminPage" style="display:none;">
+    <h2>Admin Panel</h2>
+
+    <button onclick="addSlot()">Tambah Slot</button>
+
+    <div id="map"></div>
+
+    <h3>Senarai Penyewa</h3>
+    <table>
+        <tr>
+            <th>Nama</th>
+            <th>Plate</th>
+        </tr>
+        <tbody id="list"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let slots = JSON.parse(localStorage.getItem("slots")) || [
+    {id:1,type:"car",user:null},
+    {id:2,type:"car",user:null},
+    {id:3,type:"motor",user:null}
+];
+
+function showPage(page){
+    document.getElementById("userPage").style.display="none";
+    document.getElementById("adminLogin").style.display="none";
+    document.getElementById("adminPage").style.display="none";
+
+    if(page=="user") document.getElementById("userPage").style.display="block";
+    if(page=="adminLogin") document.getElementById("adminLogin").style.display="block";
+}
+
+function addUser(){
+    let user = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        plate: document.getElementById("plate").value
+    };
+    users.push(user);
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Berjaya daftar!");
+}
+
+function login(){
+    if(
+        document.getElementById("adminUser").value=="admin" &&
+        document.getElementById("adminPass").value=="1234"
+    ){
+        document.getElementById("adminLogin").style.display="none";
+        document.getElementById("adminPage").style.display="block";
+        render();
+    } else {
+        alert("Login salah");
+    }
+}
+
+function render(){
+    let map = document.getElementById("map");
+    map.innerHTML = "";
+
+    slots.forEach(slot=>{
+        let div = document.createElement("div");
+        div.classList.add("slot");
+
+        if(slot.type=="motor") div.classList.add("motor");
+        else if(slot.user) div.classList.add("car");
+        else div.classList.add("empty");
+
+        div.innerHTML = "P"+slot.id;
+
+        div.onclick = ()=>{
+            let name = prompt("Assign nama:");
+            slot.user = name;
+            save();
+        };
+
+        map.appendChild(div);
+    });
+
+    let list = document.getElementById("list");
+    list.innerHTML="";
+    users.forEach(u=>{
+        list.innerHTML += `<tr><td>${u.name}</td><td>${u.plate}</td></tr>`;
+    });
+}
+
+function addSlot(){
+    let type = prompt("Type (car/motor):");
+    slots.push({id:slots.length+1,type:type,user:null});
+    save();
+}
+
+function save(){
+    localStorage.setItem("slots", JSON.stringify(slots));
+    render();
+}
+</script>
+
+</body>
+</html>
